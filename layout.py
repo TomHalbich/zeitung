@@ -5,7 +5,7 @@ from datetime import date
 import requests, trafilatura
 from weasyprint import HTML
 
-NAME = "Toms Tageblatt"
+NAME = "Newspaper"
 SCHRIFT = "9pt"   # größer, wenn es zu klein ist
 F = "https://raw.githubusercontent.com/google/fonts/main/ofl/"
 TAGE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]

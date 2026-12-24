@@ -46,12 +46,30 @@ def kandidaten(gesehen):
     return sorted(liste, key=lambda x: -x[0])
 
 
+def ohne_menue(text):
+    # Seitenmenüs erkennt man an vielen sehr kurzen Zeilen hintereinander
+    gut, kurz = [], []
+    for zeile in text.split("\n") + [None]:
+        if zeile is not None and "Untermenü" in zeile:
+            continue
+        if zeile is not None and len(zeile.split()) <= 4:
+            kurz.append(zeile)
+            continue
+        if len(kurz) < 4:
+            gut += kurz
+        kurz = []
+        if zeile is not None:
+            gut.append(zeile)
+    return "\n".join(gut)
+
+
 def volltext(url):
     try:
         r = requests.get(url, headers=UA, timeout=20)
         if r.status_code != 200 or PAYWALL.search(r.text):
             return None
-        text = trafilatura.extract(r.text, include_comments=False)
+        text = trafilatura.extract(r.text, include_comments=False, favor_precision=True)
+        text = ohne_menue(text or "")
     except Exception:
         return None
     if not text or len(text.split()) < CFG["min_woerter"]:
