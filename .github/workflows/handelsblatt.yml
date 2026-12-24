@@ -1,0 +1,30 @@
+name: Handelsblatt
+on:
+  schedule:
+    - cron: "37 4 * * *"
+  workflow_dispatch:
+jobs:
+  senden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Calibre installieren
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libopengl0 libxcb-cursor0
+          wget -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin
+      - name: Ausgabe bauen
+        run: ebook-convert "Handelsblatt.recipe" Handelsblatt.epub --output-profile kindle --username "$HB_USER" --password "$HB_PASSWORD"
+        env:
+          HB_USER: ${{ secrets.HB_USER }}
+          HB_PASSWORD: ${{ secrets.HB_PASSWORD }}
+      - name: An Kindle senden
+        run: python -c "import zeitung; zeitung.sende('Handelsblatt.epub')"
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          KINDLE_EMAIL: ${{ secrets.KINDLE_EMAIL }}
