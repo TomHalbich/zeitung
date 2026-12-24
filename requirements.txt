@@ -4,3 +4,4 @@ trafilatura
 PyYAML
 EbookLib
 tzdata
+weasyprint

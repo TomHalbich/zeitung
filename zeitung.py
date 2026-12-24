@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 
 import feedparser, requests, trafilatura, yaml
 from ebooklib import epub
+from layout import baue_pdf
 
 CFG = yaml.safe_load(open("config.yaml", encoding="utf-8"))
 UA = {"User-Agent": "PrivateZeitung/1.0 (persönlicher Gebrauch)"}
@@ -142,7 +143,7 @@ def sende(datei):
     msg.set_content("Ausgabe im Anhang.")
     with open(datei, "rb") as f:
         msg.add_attachment(f.read(), maintype="application",
-                           subtype="epub+zip", filename=datei)
+                           subtype="pdf" if datei.endswith(".pdf") else "epub+zip", filename=datei)
     with smtplib.SMTP("smtp.gmail.com", 587, timeout=60) as s:
         s.starttls(context=ssl.create_default_context())
         s.login(werte["GMAIL_USER"], werte["GMAIL_APP_PASSWORD"])
@@ -161,8 +162,8 @@ def main():
         artikel.append(wikipedia())
     except Exception as e:
         print(f"Wikipedia fehlgeschlagen: {e}")
-    datei = f"Zeitung-{datum}.epub"
-    baue_epub(artikel, datei, datum)
+    datei = f"Zeitung-{datum}.pdf"
+    baue_pdf(artikel, datei, datum)
     for a in artikel:
         print(f"  {a[1]}: {a[2]}")
     if "--test" not in sys.argv:
