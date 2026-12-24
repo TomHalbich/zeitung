@@ -1,11 +1,11 @@
-import calendar, html, json, os, random, re, smtplib, ssl, sys, time
+import calendar, collections, html, json, os, random, re, smtplib, ssl, sys, time
 from datetime import datetime
 from email.message import EmailMessage
 from zoneinfo import ZoneInfo
 
 import feedparser, requests, trafilatura, yaml
 from ebooklib import epub
-from layout import baue_zeitung
+from layout import baue_pdf
 
 CFG = yaml.safe_load(open("config.yaml", encoding="utf-8"))
 UA = {"User-Agent": "PrivateZeitung/1.0 (persönlicher Gebrauch)"}
@@ -63,18 +63,28 @@ def ohne_menue(text):
     return "\n".join(gut)
 
 
+GRUENDE = collections.Counter()
+
+
 def volltext(url):
     try:
         r = requests.get(url, headers=UA, timeout=20)
-        if r.status_code != 200 or PAYWALL.search(r.text):
+        if r.status_code != 200:
+            GRUENDE[f"Seite antwortet mit {r.status_code}"] += 1
             return None
-        text = trafilatura.extract(r.text, include_comments=False, favor_precision=True)
-        text = ohne_menue(text or "")
-    except Exception:
-        return None
-    if not text or len(text.split()) < CFG["min_woerter"]:
-        return None
-    return text
+        if PAYWALL.search(r.text):
+            GRUENDE["Paywall"] += 1
+            return None
+        text = ""
+        for genau in (True, False):
+            text = ohne_menue(trafilatura.extract(
+                r.text, include_comments=False, favor_precision=genau) or "")
+            if len(text.split()) >= CFG["min_woerter"]:
+                return text
+        GRUENDE["Text zu kurz"] += 1
+    except Exception as e:
+        GRUENDE[f"Fehler {type(e).__name__}: {e}"[:90]] += 1
+    return None
 
 
 def auswaehlen(liste):
@@ -172,7 +182,13 @@ def sende(datei):
 def main():
     datum = datetime.now(ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%d")
     gesehen = json.load(open(SEEN)) if os.path.exists(SEEN) else []
-    artikel = auswaehlen(kandidaten(set(gesehen)))
+    liste = kandidaten(set(gesehen))
+    print(f"Kandidaten: {len(liste)}, bereits gesendet: {len(gesehen)}")
+    artikel = auswaehlen(liste)
+    if not artikel:
+        print("Nichts Neues, nehme auch schon gesendete Artikel.")
+        artikel = auswaehlen(kandidaten(set()))
+    print(f"Ausgewählt: {len(artikel)}, verworfen: {dict(GRUENDE.most_common(8))}")
     if not artikel:
         sys.exit("Keine Artikel gefunden, Log prüfen.")
     neu = [a[3] for a in artikel]
@@ -180,8 +196,8 @@ def main():
         artikel.append(wikipedia())
     except Exception as e:
         print(f"Wikipedia fehlgeschlagen: {e}")
-    datei = f"Zeitung-{datum}.epub"
-    baue_zeitung(artikel, datei, datum)
+    datei = f"Zeitung-{datum}.pdf"
+    baue_pdf(artikel, datei, datum)
     for a in artikel:
         print(f"  {a[1]}: {a[2]}")
     if "--test" not in sys.argv:
