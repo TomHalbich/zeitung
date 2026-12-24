@@ -18,7 +18,7 @@ jobs:
           sudo apt-get install -y libegl1 libopengl0 libxcb-cursor0
           wget -nv -O- https://download.calibre-ebook.com/linux-installer.sh | sudo sh /dev/stdin
       - name: Ausgabe bauen
-        run: ebook-convert "Handelsblatt.recipe" Handelsblatt.epub --output-profile kindle --username "$HB_USER" --password "$HB_PASSWORD"
+        run: ebook-convert "hb.recipe" Handelsblatt.epub --output-profile kindle --username "$HB_USER" --password "$HB_PASSWORD"
         env:
           HB_USER: ${{ secrets.HB_USER }}
           HB_PASSWORD: ${{ secrets.HB_PASSWORD }}
