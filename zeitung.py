@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 import feedparser, requests, trafilatura, yaml
 from ebooklib import epub
-from layout import baue_pdf
+from layout import baue_zeitung
 
 CFG = yaml.safe_load(open("config.yaml", encoding="utf-8"))
 UA = {"User-Agent": "PrivateZeitung/1.0 (persönlicher Gebrauch)"}
@@ -180,8 +180,8 @@ def main():
         artikel.append(wikipedia())
     except Exception as e:
         print(f"Wikipedia fehlgeschlagen: {e}")
-    datei = f"Zeitung-{datum}.pdf"
-    baue_pdf(artikel, datei, datum)
+    datei = f"Zeitung-{datum}.epub"
+    baue_zeitung(artikel, datei, datum)
     for a in artikel:
         print(f"  {a[1]}: {a[2]}")
     if "--test" not in sys.argv:
