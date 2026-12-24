@@ -1,4 +1,4 @@
-import calendar, html, json, os, random, re, smtplib, sys, time
+import calendar, html, json, os, random, re, smtplib, ssl, sys, time
 from datetime import datetime
 from email.message import EmailMessage
 from zoneinfo import ZoneInfo
@@ -125,16 +125,29 @@ def baue_epub(artikel, datei, datum):
 
 
 def sende(datei):
+    # Leerzeichen und Zeilenumbrüche aus den Secrets entfernen
+    werte = {n: "".join(os.environ.get(n, "").split())
+             for n in ("GMAIL_USER", "GMAIL_APP_PASSWORD", "KINDLE_EMAIL")}
+    for name, wert in werte.items():
+        if not wert:
+            sys.exit(f"Secret {name} ist leer oder falsch benannt.")
+    if len(werte["GMAIL_APP_PASSWORD"]) != 16:
+        sys.exit("GMAIL_APP_PASSWORD muss das 16-stellige App-Passwort sein.")
+    if "@" not in werte["GMAIL_USER"]:
+        sys.exit("GMAIL_USER muss die vollständige Gmail-Adresse sein.")
     msg = EmailMessage()
-    msg["From"] = os.environ["GMAIL_USER"]
-    msg["To"] = os.environ["KINDLE_EMAIL"]
+    msg["From"] = werte["GMAIL_USER"]
+    msg["To"] = werte["KINDLE_EMAIL"]
     msg["Subject"] = "Zeitung"
     msg.set_content("Ausgabe im Anhang.")
-    msg.add_attachment(open(datei, "rb").read(), maintype="application",
-                       subtype="epub+zip", filename=datei)
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as s:
-        s.login(os.environ["GMAIL_USER"], os.environ["GMAIL_APP_PASSWORD"])
+    with open(datei, "rb") as f:
+        msg.add_attachment(f.read(), maintype="application",
+                           subtype="epub+zip", filename=datei)
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=60) as s:
+        s.starttls(context=ssl.create_default_context())
+        s.login(werte["GMAIL_USER"], werte["GMAIL_APP_PASSWORD"])
         s.send_message(msg)
+    print("Gesendet.")
 
 
 def main():
