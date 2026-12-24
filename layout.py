@@ -38,18 +38,6 @@ a { color: black; text-decoration: none; }
 """
 
 
-def wetter():
-    try:
-        d = requests.get("https://api.open-meteo.com/v1/forecast", timeout=20, params={
-            "latitude": 51.34, "longitude": 12.37, "timezone": "Europe/Berlin", "forecast_days": 1,
-            "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max"}).json()["daily"]
-        return (f"<h3>Leipzig</h3><p><b>{d['temperature_2m_max'][0]:.0f}° / "
-                f"{d['temperature_2m_min'][0]:.0f}°</b><br>Regenrisiko "
-                f"{d['precipitation_probability_max'][0]} %</p>")
-    except Exception:
-        return ""
-
-
 def bild(url):
     try:
         meta = trafilatura.extract_metadata(requests.get(url, timeout=20).text)
@@ -65,11 +53,11 @@ def baue_pdf(artikel, datei, datum):
     foto = bild(link)
     anriss = " ".join(text.split()[:25 if foto else 60])
     inhalt = "".join(f'<p><a href="#a{i}"><b>{e(a[0])}</b><br>{e(a[2][:55])}</a></p>'
-                     for i, a in enumerate(artikel[1:4], 1))
-    seiten = (f'<div class="kopf">{NAME}</div><div class="datum">{lang} · Leipzig</div>'
+                     for i, a in enumerate(artikel[1:5], 1))
+    seiten = (f'<div class="kopf" id="titel">{NAME}</div><div class="datum">{lang} · Leipzig</div>'
               f'<h1 class="auf"><a href="#a0">{e(titel)}</a></h1><table><tr><td class="links">'
-              f'{foto}<p><b>{e(quelle)}.</b> {e(anriss)} …</p></td>'
-              f'<td class="rechts">{wetter()}<h3>Heute</h3>{inhalt}</td></tr></table>')
+              f'<a href="#a0">{foto}<p><b>{e(quelle)}.</b> {e(anriss)} …</p></a></td>'
+              f'<td class="rechts"><h3>Heute</h3>{inhalt}</td></tr></table>')
     for i, (rubrik, quelle, titel, link, text) in enumerate(artikel):
         absaetze = [a for a in text.split("\n") if a.strip()]
         koerper = "".join(
@@ -77,6 +65,6 @@ def baue_pdf(artikel, datei, datum):
             else f'<p class="{"erster" if n == 0 else ""}">{e(a)}</p>'
             for n, a in enumerate(absaetze))
         seiten += (f'<article id="a{i}"><div class="rubrik">{e(rubrik)} · {e(quelle)}</div>'
-                   f"<h2>{e(titel)}</h2>{koerper}</article>")
+                   f"<h2>{e(titel)}</h2>{koerper}<p><a href='#titel'>‹ Zur Titelseite</a></p></article>")
     css = CSS % {"f": F, "n": NAME, "d": lang, "s": SCHRIFT}
     HTML(string=f'<html lang="de"><meta charset="utf-8"><style>{css}</style>{seiten}</html>').write_pdf(datei)
