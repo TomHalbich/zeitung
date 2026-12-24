@@ -1,0 +1,35 @@
+from calibre.web.feeds.news import BasicNewsRecipe
+
+
+class HandelsblattTom(BasicNewsRecipe):
+    title = 'Handelsblatt'
+    language = 'de'
+    needs_subscription = 'optional'
+    oldest_article = 1.5
+    max_articles_per_feed = 8
+    ignore_duplicate_articles = {'title', 'url'}
+    remove_empty_feeds = True
+    no_stylesheets = True
+    remove_javascript = True
+    auto_cleanup = True   # Calibre erkennt den Artikeltext selbst
+
+    feeds = [
+        (name, 'https://www.handelsblatt.com/contentexport/feed/' + pfad)
+        for name, pfad in [('Top-Themen', 'top-themen'), ('Politik', 'politik'),
+                           ('Unternehmen', 'unternehmen'), ('Finanzen', 'finanzen'),
+                           ('Technologie', 'technologie')]
+    ]
+
+    def get_browser(self):
+        br = BasicNewsRecipe.get_browser(self)
+        if self.username and self.password:
+            try:
+                br.open('https://id.handelsblatt.com/login?service=https://www.handelsblatt.com')
+                br.select_form(nr=0)
+                br['login'] = self.username
+                br['password'] = self.password
+                br.submit()
+                self.log('Anmeldeformular abgeschickt')
+            except Exception as e:
+                self.log('ANMELDUNG FEHLGESCHLAGEN:', str(e))
+        return br
