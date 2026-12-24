@@ -1,0 +1,35 @@
+woerter_gesamt: 8800      # ca. 40 Minuten
+min_woerter: 250          # kürzer = Anriss oder Meldung, fliegt raus
+max_pro_quelle: 2
+max_alter_stunden: 36
+
+stichwoerter:             # Wortanfang zählt: "miet" findet auch "Mietpreise"
+  Wirtschaft: [wirtschaft, inflation, zins, konjunktur, unternehmen, börse, EZB, handel, steuer, econom, market, trade]
+  Politik: [politik, regierung, bundestag, koalition, wahl, EU, haushalt, election, government, policy]
+  Immobilien: [immobili, miet, wohnung, wohnen, neubau, bauzins, büro, projektentwickl, stadtentwicklung, housing, real estate, property]
+  Gesellschaft: [gesellschaft, bildung, demografie, migration, rente, arbeit, society, education]
+  Wissenschaft: [wissenschaft, forschung, studie, klima, weltraum, energie, science, research]
+ausschluss: [liveticker, live-ticker, newsblog, horoskop, lotto, bundesliga, podcast]
+
+quellen:
+  Tagesschau: https://www.tagesschau.de/index~rss2.xml
+  Tagesschau Wirtschaft: https://www.tagesschau.de/wirtschaft/index~rss2.xml
+  Deutschlandfunk: https://www.deutschlandfunk.de/nachrichten-100.rss
+  Dlf Wissen: https://www.deutschlandfunk.de/wissen-106.rss
+  DW: https://rss.dw.com/rdf/rss-de-all
+  Zeit Online: https://newsfeed.zeit.de/index
+  FAZ: https://www.faz.net/rss/aktuell/
+  SZ: https://rss.sueddeutsche.de/rss/Topthemen
+  Spiegel: https://www.spiegel.de/schlagzeilen/index.rss
+  taz: https://taz.de/!p4608;rss/
+  NZZ: https://www.nzz.ch/recent.rss
+  Spektrum: https://www.spektrum.de/alias/rss/spektrum-de-rss-feed/996406
+  Guardian World: https://www.theguardian.com/world/rss
+  Guardian Business: https://www.theguardian.com/business/rss
+  BBC Business: https://feeds.bbci.co.uk/news/business/rss.xml
+  NPR: https://feeds.npr.org/1001/rss.xml
+  The Conversation: https://theconversation.com/articles.atom
+  New York Times: https://rss.nytimes.com/services/xml/rss/nyt/Business.xml
+  Financial Times: https://www.ft.com/rss/home
+
+wikipedia_themen: [Geschichte, Wirtschaft, Politik, Philosophie, Biografie, Kunst, Literatur, Wissenschaft]

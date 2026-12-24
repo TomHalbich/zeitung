@@ -1,0 +1,6 @@
+feedparser
+requests
+trafilatura
+PyYAML
+EbookLib
+tzdata
