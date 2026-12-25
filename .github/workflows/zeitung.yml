@@ -1,7 +1,5 @@
 name: Zeitung
 on:
-  schedule:
-    - cron: "17 4 * * *"   # UTC: 5:17 Uhr im Winter, 6:17 im Sommer
   workflow_dispatch:
 permissions:
   contents: write
